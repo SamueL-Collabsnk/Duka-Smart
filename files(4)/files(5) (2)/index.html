@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Duka Smart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0d0d0f;--bg2:#141417;--bg3:#1c1c21;--card:#18181d;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#f0efe8;--muted:#888784;--muted2:#555350;
+  --green:#2adf8a;--green-dim:rgba(42,223,138,0.1);--green-b:rgba(42,223,138,0.25);
+  --amber:#f5c542;--amber-dim:rgba(245,197,66,0.1);
+  --red:#ff5a5a;--red-dim:rgba(255,90,90,0.1);
+  --blue:#4fa3f7;--blue-dim:rgba(79,163,247,0.1);
+  --purple:#a78bfa;--purple-dim:rgba(167,139,250,0.1);
+  --mpesa:#00a651;--mpesa-dim:rgba(0,166,81,0.12);
+  --r:14px;--rs:8px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6}
+h1,h2,h3,h4{font-family:'Syne',sans-serif;font-weight:700}
+.shell{display:flex;min-height:100vh}
+.sidebar{width:222px;min-width:222px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100}
+.main{margin-left:222px;flex:1;padding:30px 28px;max-width:1140px}
+.logo{padding:20px 18px 16px;border-bottom:1px solid var(--border)}
+.logo-mark{width:36px;height:36px;border-radius:10px;background:var(--green);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:#0d0d0f;margin-bottom:9px}
+.logo-name{font-family:'Syne',sans-serif;font-weight:800;font-size:16px;letter-spacing:-.3px}
+.logo-sub{font-size:11px;color:var(--muted)}
+.nav{padding:12px 8px;flex:1;overflow-y:auto}
+.nav-sec{font-size:10px;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:.9px;padding:10px 10px 5px;margin-top:4px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--rs);cursor:pointer;color:var(--muted);font-size:13px;transition:all .13s;margin-bottom:1px;border:none;background:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--green-dim);color:var(--green);font-weight:500;border:1px solid var(--green-b)}
+.ni{width:15px;height:15px;flex-shrink:0;opacity:.6}
+.nav-item.active .ni{opacity:1}
+.nbadge{margin-left:auto;background:var(--red-dim);color:var(--red);border-radius:20px;font-size:10px;padding:1px 6px;font-weight:600}
+.sfooter{padding:12px 14px;border-top:1px solid var(--border)}
+.biz-card{background:var(--bg3);border-radius:var(--rs);padding:10px 12px}
+.biz-name{font-weight:600;font-size:13px}
+.biz-type{font-size:11px;color:var(--muted)}
+.page{display:none}
+.page.active{display:block}
+.ph{margin-bottom:24px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pt{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.ps{color:var(--muted);font-size:13px;margin-top:3px}
+.pa{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.metric{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px}
+.mlabel{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px}
+.mval{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500;margin-top:4px}
+.pg{background:var(--green-dim);color:var(--green)}
+.pr{background:var(--red-dim);color:var(--red)}
+.pa2{background:var(--amber-dim);color:var(--amber)}
+.pb{background:var(--blue-dim);color:var(--blue)}
+.pmp{background:var(--mpesa-dim);color:var(--mpesa)}
+.pp{background:var(--purple-dim);color:var(--purple)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{padding:9px 13px;text-align:left;font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--border)}
+.tbl td{padding:11px 13px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:rgba(255,255,255,.018)}
+.tw{overflow-x:auto}
+input,select,textarea{background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:var(--rs);padding:9px 13px;font-size:13px;font-family:'DM Sans',sans-serif;width:100%;outline:none;transition:border-color .13s}
+input:focus,select:focus,textarea:focus{border-color:var(--green)}
+input::placeholder,textarea::placeholder{color:var(--muted2)}
+select option{background:var(--bg3)}
+label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:500;letter-spacing:.2px}
+.fg{margin-bottom:14px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border-radius:var(--rs);font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all .13s;white-space:nowrap;pointer-events:all !important;user-select:none}
+.btn-p{background:var(--green);color:#0d0d0f}
+.btn-p:hover{background:#22c97a}
+.btn-g{background:transparent;color:var(--text);border:1px solid var(--border2)}
+.btn-g:hover{background:var(--bg3)}
+.btn-mp{background:var(--mpesa);color:#fff}
+.btn-mp:hover{background:#008d45}
+.btn-d{background:var(--red-dim);color:var(--red);border:1px solid transparent}
+.btn-d:hover{background:var(--red);color:#fff}
+.btn-a{background:var(--amber-dim);color:var(--amber);border:1px solid transparent}
+.btn-a:hover{background:var(--amber);color:#0d0d0f}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn-f{width:100%}
+.dtabs{display:flex;gap:3px;background:var(--bg3);border-radius:var(--rs);padding:3px}
+.dtab{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;border:none;background:none;font-family:'DM Sans',sans-serif;transition:all .13s}
+.dtab.active{background:var(--card);color:var(--text);border:1px solid var(--border2)}
+.tip-card{background:rgba(42,223,138,.05);border:1px solid var(--green-b);border-radius:var(--r);padding:14px 18px;margin-bottom:20px;display:flex;gap:12px;align-items:flex-start}
+.tip-icon{width:32px;height:32px;border-radius:9px;background:var(--green-dim);border:1px solid var(--green-b);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+.tip-label{font-size:10px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px}
+.tip-text{font-size:13px;color:var(--text);line-height:1.55}
+.alert-banner{background:var(--red-dim);border:1px solid rgba(255,90,90,.2);border-radius:var(--rs);padding:10px 14px;display:flex;align-items:center;gap:9px;margin-bottom:16px;font-size:13px}
+
+/* ── RESPONSIVE DESIGN ── */
+@media(max-width:1024px){
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(2,1fr)}
+  .main{padding:20px 16px;margin-left:222px}
+}
+
+@media(max-width:768px){
+  .shell{flex-direction:column}
+  .sidebar{width:100%;min-width:100%;position:static;border-right:none;border-bottom:1px solid var(--border);flex-direction:row;height:auto;z-index:50}
+  .main{margin-left:0;padding:16px 12px;max-width:100%;overflow-x:hidden}
+  .logo{padding:12px 16px;border-right:1px solid var(--border);border-bottom:none;display:flex;align-items:center;gap:12px;margin-right:auto}
+  .logo-mark{width:28px;height:28px;font-size:14px;margin-bottom:0}
+  .logo-name{font-size:14px}
+  .logo-sub{display:none}
+  .nav{padding:0 8px;flex:0;overflow-y:visible;overflow-x:auto;display:flex;gap:4px;flex-direction:row}
+  .nav-sec{display:none}
+  .nav-item{padding:8px 10px;margin-bottom:0;font-size:11px;min-width:fit-content}
+  .ni{width:12px;height:12px}
+  .sfooter{display:none}
+  .metrics{grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+  .metric{padding:12px 14px}
+  .mlabel{font-size:9px;margin-bottom:4px}
+  .mval{font-size:18px}
+  .card{padding:14px}
+  .g2{grid-template-columns:1fr}
+  .g3{grid-template-columns:1fr}
+  .tbl{font-size:12px}
+  .tbl th{padding:7px 9px;font-size:9px}
+  .tbl td{padding:8px 9px}
+  .btn{padding:7px 12px;font-size:12px}
+  .btn-sm{padding:4px 8px;font-size:10px}
+  .ph{flex-direction:column;gap:8px}
+  .pt{font-size:18px}
+  .ps{font-size:12px}
+  .pa{flex-direction:column}
+  .fr{grid-template-columns:1fr}
+  .tip-card{padding:10px 12px;gap:8px}
+  .tip-icon{width:24px;height:24px;font-size:12px}
+  .tip-text{font-size:12px}
+  input,select,textarea{padding:8px 10px;font-size:12px}
+  label{font-size:10px}
+  .fg{margin-bottom:10px}
+}
+
+@media(max-width:480px){
+  body{font-size:12px}
+  .sidebar{flex-wrap:wrap}
+  .nav{width:100%;order:3}
+  .logo{width:100%;order:1}
+  .main{padding:12px 8px;margin:0}
+  .metrics{gap:6px;margin-bottom:10px}
+  .metric{padding:10px 12px}
+  .mlabel{font-size:8px}
+  .mval{font-size:16px}
+  .card{padding:12px;margin-bottom:12px}
+  .pt{font-size:16px}
+  .tbl{font-size:11px}
+  .tbl th{padding:5px 6px;font-size:8px}
+  .tbl td{padding:6px}
+  .btn{padding:6px 10px;font-size:11px}
+  .nav-item{padding:6px 8px;font-size:10px}
+  .g2,.g3{grid-template-columns:1fr}
+  input,select,textarea{padding:7px 9px;font-size:11px}
+  .ph{margin-bottom:12px}
+  .tip-card{padding:8px 10px}
+  .alert-banner{padding:8px 10px;font-size:11px}
+}
+
+/* Prevent text selection jumps */
+* {
+  -webkit-user-select:none;
+  -moz-user-select:none;
+  user-select:none;
+}
+input,textarea,select{
+  -webkit-user-select:text;
+  -moz-user-select:text;
+  user-select:text;
+}
+
+/* Keep transitions scoped to controls so layout doesn't flicker */
+input:focus,select:focus{transition-duration:0.1s}
+
+.adot{width:7px;height:7px;border-radius:50%;background:var(--red);flex-shrink:0;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.cw{position:relative;height:185px}
+.spill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.sok{background:var(--green-dim);color:var(--green)}
+.slow{background:var(--red-dim);color:var(--red)}
+.swarn{background:var(--amber-dim);color:var(--amber)}
+.pay-sel{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:13px}
+.po{border:1.5px solid var(--border2);border-radius:var(--rs);padding:12px;cursor:pointer;transition:all .13s;text-align:center}
+.po:hover{border-color:var(--border)}
+.po-cash{border-color:var(--amber);background:var(--amber-dim)}
+.po-mpesa{border-color:var(--mpesa);background:var(--mpesa-dim)}
+.po-icon{font-size:19px;margin-bottom:3px}
+.po-label{font-size:12px;font-weight:500}
+.sup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:13px}
+.sup-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;transition:border-color .13s}
+.sup-card:hover{border-color:var(--border2)}
+.sup-name{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:3px}
+.chat-wrap{height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:2px 0 10px}
+.cm{max-width:84%;padding:9px 13px;border-radius:13px;font-size:13px;line-height:1.55}
+.cu{align-self:flex-end;background:var(--green-dim);border:1px solid rgba(42,223,138,.2);border-radius:13px 13px 3px 13px}
+.ca{align-self:flex-start;background:var(--bg3);border:1px solid var(--border);border-radius:13px 13px 13px 3px}
+.ct{align-self:flex-start;background:var(--bg3);border:1px solid var(--border);border-radius:13px;padding:9px 14px}
+.dp{display:flex;gap:4px}
+.dp span{width:5px;height:5px;background:var(--muted);border-radius:50%;animation:dp 1.2s ease-in-out infinite}
+.dp span:nth-child(2){animation-delay:.2s}
+.dp span:nth-child(3){animation-delay:.4s}
+@keyframes dp{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+.sugs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:11px}
+.sug{background:var(--bg3);border:1px solid var(--border2);color:var(--muted);border-radius:20px;padding:4px 11px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .13s}
+.sug:hover{border-color:var(--green);color:var(--green)}
+.toast{position:fixed;bottom:24px;right:24px;z-index:9999;background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:12px 16px;font-size:13px;max-width:320px;display:flex;align-items:center;gap:9px;transform:translateY(60px);opacity:0;transition:all .26s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+.tdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.mb{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:500;opacity:0;pointer-events:none;transition:opacity .17s}
+.mb.open{opacity:1;pointer-events:all}
+.modal{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:24px;width:470px;max-width:94vw;max-height:90vh;overflow-y:auto;transform:scale(.95);transition:transform .17s}
+.mb.open .modal{transform:scale(1)}
+.mt{font-size:16px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.mc{background:none;border:none;color:var(--muted);cursor:pointer;font-size:17px;padding:2px 5px;border-radius:4px;line-height:1}
+.mc:hover{color:var(--text);background:var(--bg3)}
+.ob-bg{position:fixed;inset:0;background:var(--bg);z-index:9000;display:flex;align-items:center;justify-content:center;pointer-events:all}
+.ob-box{width:420px;max-width:94vw;pointer-events:all}
+.ob-step{display:none}
+.ob-step.active{display:block}
+.ob-form{display:flex;flex-direction:column;gap:0}
+.ob-logo{width:48px;height:48px;border-radius:14px;background:var(--green);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:24px;color:#0d0d0f;margin:0 auto 18px}
+.ob-title{font-size:24px;font-weight:800;text-align:center;margin-bottom:5px;letter-spacing:-.5px}
+.ob-sub{text-align:center;color:var(--muted);font-size:13.5px;margin-bottom:24px;line-height:1.5}
+.btype-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px}
+.btype-opt{border:1.5px solid var(--border2);border-radius:var(--rs);padding:13px 10px;cursor:pointer;text-align:center;transition:all .13s}
+.btype-opt:hover{border-color:var(--border)}
+.btype-opt.sel{border-color:var(--green);background:var(--green-dim)}
+.btype-icon{font-size:20px;margin-bottom:4px}
+.btype-label{font-size:12px;font-weight:500}
+.ob-dots{display:flex;justify-content:center;gap:5px;margin-top:18px}
+.ob-dot{width:6px;height:6px;border-radius:50%;background:var(--border2);transition:background .2s}
+.ob-dot.active{background:var(--green)}
+.pb2{height:3px;background:var(--border);border-radius:2px;margin-bottom:22px;overflow:hidden}
+.pf{height:100%;background:var(--green);border-radius:2px;transition:width .28s ease}
+.rp{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:14px;font-size:12.5px;line-height:1.8;font-family:monospace;white-space:pre;margin:12px 0;overflow-x:auto}
+.mb-bar{height:4px;border-radius:2px;background:var(--bg3);margin-top:3px;overflow:hidden}
+.mf{height:100%;border-radius:2px;transition:width .3s}
+.stitle{font-size:13px;font-weight:600;margin-bottom:13px}
+.catbadge{display:inline-flex;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:3px}
+@media(max-width:860px){
+  .sidebar{width:52px;min-width:52px}
+  .main{margin-left:52px;padding:16px 12px}
+  .logo-name,.logo-sub,.nav-item span,.nav-sec,.biz-card{display:none}
+  .metrics{grid-template-columns:1fr 1fr}
+  .g2,.fr{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .ob-bg{align-items:flex-start;padding:20px 12px;overflow-y:auto}
+  .ob-box{width:100%;max-width:100%}
+  .ob-title{font-size:20px}
+  .ob-sub{font-size:12.5px;margin-bottom:18px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING -->
+<div class="ob-bg" id="onboarding">
+  <div class="ob-box">
+    <div class="pb2"><div class="pf" id="ob-prog" style="width:33%"></div></div>
+    <div class="ob-step active" id="ob-1">
+      <div class="ob-logo">D</div>
+      <div class="ob-title">Welcome to Duka Smart</div>
+      <div class="ob-sub">Your AI-powered business assistant.<br>Let's set up your shop in 3 quick steps.</div>
+      <form class="ob-form" onsubmit="submitObStepOne(event)">
+        <div class="fg"><label>Your name</label><input type="text" id="ob-name" placeholder="e.g. Grace Wanjiku" autocomplete="name"/></div>
+        <div class="fg"><label>Business name</label><input type="text" id="ob-biz" placeholder="e.g. Grace Beauty Palace" autocomplete="organization"/></div>
+        <div class="fg"><label>Phone number</label><input type="text" id="ob-phone" placeholder="07xxxxxxxx" inputmode="tel" autocomplete="tel"/></div>
+        <button type="submit" class="btn btn-p btn-f">Continue →</button>
+      </form>
+      <div class="ob-dots"><div class="ob-dot active"></div><div class="ob-dot"></div><div class="ob-dot"></div></div>
+    </div>
+    <div class="ob-step" id="ob-2">
+      <div class="ob-logo">D</div>
+      <div class="ob-title">What kind of business?</div>
+      <div class="ob-sub">This helps personalise your dashboard.</div>
+      <div class="btype-grid">
+        <div class="btype-opt sel" id="bt-salon" onclick="selBiz('salon')"><div class="btype-icon">💇</div><div class="btype-label">Hair Salon</div></div>
+        <div class="btype-opt" id="bt-hardware" onclick="selBiz('hardware')"><div class="btype-icon">🔧</div><div class="btype-label">Hardware</div></div>
+        <div class="btype-opt" id="bt-boutique" onclick="selBiz('boutique')"><div class="btype-icon">👗</div><div class="btype-label">Boutique</div></div>
+        <div class="btype-opt" id="bt-general" onclick="selBiz('general')"><div class="btype-icon">🏪</div><div class="btype-label">General Shop</div></div>
+        <div class="btype-opt" id="bt-pharmacy" onclick="selBiz('pharmacy')"><div class="btype-icon">💊</div><div class="btype-label">Pharmacy</div></div>
+        <div class="btype-opt" id="bt-food" onclick="selBiz('food')"><div class="btype-icon">🍱</div><div class="btype-label">Food & Beverages</div></div>
+      </div>
+      <div style="display:flex;gap:9px"><button class="btn btn-g btn-f" onclick="obNext(1)">← Back</button><button class="btn btn-p btn-f" onclick="obNext(3)">Continue →</button></div>
+      <div class="ob-dots"><div class="ob-dot"></div><div class="ob-dot active"></div><div class="ob-dot"></div></div>
+    </div>
+    <div class="ob-step" id="ob-3">
+      <div class="ob-logo">D</div>
+      <div class="ob-title">You're all set!</div>
+      <div class="ob-sub">Here's what Duka Smart will help you with.</div>
+      <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:22px">
+        <div style="display:flex;gap:11px;align-items:center;padding:11px 13px;background:var(--bg3);border-radius:var(--rs)"><span style="font-size:19px">📊</span><div><div style="font-weight:600;font-size:13px">Sales, inventory & expenses</div><div style="font-size:12px;color:var(--muted)">Track everything in one place</div></div></div>
+        <div style="display:flex;gap:11px;align-items:center;padding:11px 13px;background:var(--bg3);border-radius:var(--rs)"><span style="font-size:19px">📱</span><div><div style="font-weight:600;font-size:13px">M-Pesa & cash payments</div><div style="font-size:12px;color:var(--muted)">Send instant receipts to customers</div></div></div>
+        <div style="display:flex;gap:11px;align-items:center;padding:11px 13px;background:var(--bg3);border-radius:var(--rs)"><span style="font-size:19px">🤖</span><div><div style="font-weight:600;font-size:13px">AI business assistant</div><div style="font-size:12px;color:var(--muted)">Ask anything in English or Swahili</div></div></div>
+      </div>
+      <button class="btn btn-p btn-f" onclick="finishOb()">Open my dashboard →</button>
+      <div class="ob-dots"><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot active"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="shell" id="app" style="display:none">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">D</div>
+      <div class="logo-name">Duka Smart</div>
+      <div class="logo-sub">Business Assistant</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-sec">Overview</div>
+      <button class="nav-item active" onclick="showPage('dashboard',this)"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></button>
+      <div class="nav-sec">Operations</div>
+      <button class="nav-item" onclick="showPage('pos',this)"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><span>New Sale</span></button>
+      <button class="nav-item" onclick="showPage('inventory',this)"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg><span>Inventory</span><span class="nbadge" id="nav-lb" style="display:none">0</span></button>
+      <button class="nav-item" onclick="showPage('sales',this)"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Sales Log</span></button>
+      <button class="nav-item" onclick="showPage('expenses',this)"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg><span>Expenses</span></button>
+      <div class="nav-sec">People</div>
+      <button class="nav-item" onclick="showPage('suppliers',this)"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg><span>Suppliers</span></button>
+      <div class="nav-sec">Intelligence</div>
+      <button class="nav-item" onclick="showPage('ai',this)"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg><span>AI Assistant</span></button>
+    </nav>
+    <div class="sfooter">
+      <div class="biz-card">
+        <div class="biz-name" id="sb-biz">My Business</div>
+        <div class="biz-type" id="sb-type">Shop</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard">
+      <div class="ph">
+        <div><div class="pt" id="dash-greet">Good morning 👋</div><div class="ps">Here's your business overview</div></div>
+        <div class="pa">
+          <div class="dtabs" id="dash-tabs">
+            <button class="dtab active" onclick="setDays(1,this)">Today</button>
+            <button class="dtab" onclick="setDays(7,this)">7 days</button>
+            <button class="dtab" onclick="setDays(30,this)">30 days</button>
+          </div>
+          <button class="btn btn-g btn-sm" onclick="doSummary()" title="Send daily SMS summary">📲 SMS</button>
+        </div>
+      </div>
+      <div class="tip-card"><div class="tip-icon">💡</div><div><div class="tip-label">Tip of the day</div><div class="tip-text" id="tip-text">Loading personalised tip...</div></div></div>
+      <div id="low-banner" style="display:none" class="alert-banner"><div class="adot"></div><span id="low-msg"></span><button class="btn btn-sm btn-g" style="margin-left:auto" onclick="showPage('inventory',document.querySelectorAll('.nav-item')[3])">View →</button></div>
+      <div class="metrics">
+        <div class="metric"><div class="mlabel">Revenue</div><div class="mval" id="m-rev">—</div><div class="pill pg" id="m-rev-p">period</div></div>
+        <div class="metric"><div class="mlabel">Transactions</div><div class="mval" id="m-tx">—</div><div class="pill pb">sales recorded</div></div>
+        <div class="metric"><div class="mlabel">Gross Profit</div><div class="mval" id="m-gp">—</div><div class="pill pb">after COGS</div></div>
+        <div class="metric"><div class="mlabel">Net Profit</div><div class="mval" id="m-np">—</div><div class="pill pp">after expenses</div></div>
+      </div>
+      <div class="g2" style="margin-bottom:14px">
+        <div class="card"><div class="stitle">Revenue trend</div><div class="cw"><canvas id="rc"></canvas></div></div>
+        <div class="card"><div class="stitle">Payment split</div><div class="cw"><canvas id="pc"></canvas></div></div>
+      </div>
+      <div class="g2">
+        <div class="card"><div class="stitle">Top selling products</div><table class="tbl"><thead><tr><th>Product</th><th>Units</th><th>Revenue</th></tr></thead><tbody id="top-body"></tbody></table></div>
+        <div class="card"><div class="stitle">Expenses by category</div><div class="cw"><canvas id="ec"></canvas></div></div>
+      </div>
+    </section>
+
+    <!-- NEW SALE -->
+    <section class="page" id="page-pos">
+      <div class="ph"><div><div class="pt">New Sale</div><div class="ps">Record a sale and process payment</div></div></div>
+      <div class="g2">
+        <div class="card">
+          <div class="stitle">Sale details</div>
+          <div class="fg"><label>Product</label><select id="pos-prod" onchange="updPrice()"><option value="">Select a product...</option></select></div>
+          <div class="fr"><div class="fg"><label>Quantity</label><input type="number" id="pos-qty" value="1" min="1" oninput="updTotal()"/></div><div class="fg"><label>Unit Price (KSh)</label><input type="number" id="pos-price" placeholder="0" oninput="updTotal()"/></div></div>
+          <div class="fr"><div class="fg"><label>Customer name</label><input type="text" id="pos-cname" placeholder="Optional"/></div><div class="fg"><label>Customer phone</label><input type="text" id="pos-cphone" placeholder="07xxxxxxxx"/></div></div>
+        </div>
+        <div class="card">
+          <div class="stitle">Payment method</div>
+          <div class="pay-sel">
+            <div class="po po-cash" id="po-cash" onclick="selPay('cash')"><div class="po-icon">💵</div><div class="po-label">Cash</div></div>
+            <div class="po" id="po-mpesa" onclick="selPay('mpesa')"><div class="po-icon">📱</div><div class="po-label">M-Pesa</div></div>
+          </div>
+          <div id="mpesa-f" style="display:none">
+            <div class="fg"><label>M-Pesa phone</label><input type="text" id="mpesa-ph" placeholder="07xxxxxxxx"/></div>
+            <div style="font-size:12px;color:var(--muted);padding:9px 11px;background:var(--mpesa-dim);border-radius:var(--rs);margin-bottom:12px;border:1px solid rgba(0,166,81,.15)">STK Push sent to customer's phone to confirm payment.</div>
+          </div>
+          <div style="background:var(--bg3);border-radius:var(--rs);padding:13px;margin-bottom:13px">
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span style="color:var(--muted)">Subtotal</span><span id="pos-sub">KSh 0</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:700;font-family:'Syne',sans-serif"><span>Total</span><span id="pos-tot" style="color:var(--green)">KSh 0</span></div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-g" id="rcpt-btn" onclick="openRcpt()" disabled title="Complete a sale first">🧾 Receipt</button>
+            <button class="btn btn-p btn-f" id="pos-btn" onclick="doSale()">Complete Sale</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INVENTORY -->
+    <section class="page" id="page-inventory">
+      <div class="ph">
+        <div><div class="pt">Inventory</div><div class="ps">Products, stock levels, and profit margins</div></div>
+        <div class="pa"><input type="text" id="inv-s" placeholder="Search..." style="width:170px" oninput="renderInv()"/><button class="btn btn-p" onclick="openAddProd()">+ Add product</button></div>
+      </div>
+      <div class="card" style="padding:0"><div class="tw"><table class="tbl"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Margin</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead><tbody id="inv-body"></tbody></table></div></div>
+    </section>
+
+    <!-- SALES LOG -->
+    <section class="page" id="page-sales">
+      <div class="ph">
+        <div><div class="pt">Sales Log</div><div class="ps">All recorded transactions</div></div>
+        <div class="pa"><div class="dtabs"><button class="dtab active" onclick="setSalesDays(7,this)">7 days</button><button class="dtab" onclick="setSalesDays(30,this)">30 days</button><button class="dtab" onclick="setSalesDays(90,this)">90 days</button></div></div>
+      </div>
+      <div class="card" style="padding:0"><div class="tw"><table class="tbl"><thead><tr><th>Time</th><th>Product</th><th>Qty</th><th>Total</th><th>Payment</th><th>Customer</th><th>Receipt</th></tr></thead><tbody id="sales-body"></tbody></table></div></div>
+    </section>
+
+    <!-- EXPENSES -->
+    <section class="page" id="page-expenses">
+      <div class="ph"><div><div class="pt">Expenses</div><div class="ps">Track costs to see your true profit</div></div><div class="pa"><button class="btn btn-p" onclick="openModal('exp-modal')">+ Add expense</button></div></div>
+      <div class="metrics" style="grid-template-columns:repeat(3,1fr)">
+        <div class="metric"><div class="mlabel">Total expenses (30d)</div><div class="mval" id="exp-tot">—</div></div>
+        <div class="metric"><div class="mlabel">Largest category</div><div class="mval" id="exp-top" style="font-size:16px">—</div></div>
+        <div class="metric"><div class="mlabel">Net Profit (30d)</div><div class="mval" id="exp-net">—</div><div class="pill pp">revenue – expenses</div></div>
+      </div>
+      <div class="card" style="padding:0"><div class="tw"><table class="tbl"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Paid via</th><th></th></tr></thead><tbody id="exp-body"></tbody></table></div></div>
+    </section>
+
+    <!-- SUPPLIERS -->
+    <section class="page" id="page-suppliers">
+      <div class="ph"><div><div class="pt">Suppliers</div><div class="ps">Contacts and one-tap WhatsApp orders</div></div><div class="pa"><button class="btn btn-p" onclick="openModal('sup-modal')">+ Add supplier</button></div></div>
+      <div class="sup-grid" id="sup-grid"><div style="color:var(--muted);padding:16px">Loading...</div></div>
+    </section>
+
+    <!-- AI ASSISTANT -->
+    <section class="page" id="page-ai">
+      <div class="ph"><div><div class="pt">AI Assistant</div><div class="ps">Ask about your business in English or Swahili</div></div></div>
+      <div class="card" style="max-width:620px">
+        <div class="sugs">
+          <button class="sug" onclick="sugg('Best selling product this week?')">Best seller this week?</button>
+          <button class="sug" onclick="sugg('Nini kinaisha haraka?')">Nini kinaisha haraka?</button>
+          <button class="sug" onclick="sugg('What is my profit this month?')">Profit this month?</button>
+          <button class="sug" onclick="sugg('Which products should I restock?')">Restock advice</button>
+          <button class="sug" onclick="sugg('What are my biggest expenses?')">Biggest expenses?</button>
+          <button class="sug" onclick="sugg('Niambie mauzo ya leo')">Mauzo ya leo</button>
+        </div>
+        <div class="chat-wrap" id="chat-wrap">
+          <div class="cm ca">Habari! Mimi ni msaidizi wako wa Duka Smart. Niulize chochote kuhusu biashara yako — kwa Kiingereza au Kiswahili. 😊</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:11px">
+          <input type="text" id="chat-in" placeholder="Type your question..." onkeydown="if(event.key==='Enter')doChat()"/>
+          <button class="btn btn-p" onclick="doChat()">Send</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODALS -->
+<div class="mb" id="prod-modal"><div class="modal">
+  <div class="mt"><span id="prod-mtitle">Add Product</span><button class="mc" onclick="closeModal('prod-modal')">✕</button></div>
+  <input type="hidden" id="edit-pid"/>
+  <div class="fr"><div class="fg"><label>Product name</label><input type="text" id="pn" placeholder="e.g. Cantu Cream"/></div><div class="fg"><label>Category</label><input type="text" id="pc" placeholder="e.g. Hair Care"/></div></div>
+  <div class="fr"><div class="fg"><label>Selling price (KSh)</label><input type="number" id="pp" placeholder="0"/></div><div class="fg"><label>Cost price (KSh)</label><input type="number" id="pcp" placeholder="0"/></div></div>
+  <div class="fr"><div class="fg"><label>Qty in stock</label><input type="number" id="pq" placeholder="0"/></div><div class="fg"><label>Reorder level</label><input type="number" id="pr" placeholder="5"/></div></div>
+  <div style="display:flex;gap:9px;margin-top:3px"><button class="btn btn-g btn-f" onclick="closeModal('prod-modal')">Cancel</button><button class="btn btn-p btn-f" onclick="saveProd()">Save</button></div>
+</div></div>
+
+<div class="mb" id="restock-modal"><div class="modal">
+  <div class="mt"><span>Restock Product</span><button class="mc" onclick="closeModal('restock-modal')">✕</button></div>
+  <input type="hidden" id="restock-id"/>
+  <div class="fg"><label id="restock-lbl">Product</label><input type="number" id="restock-q" placeholder="Quantity to add" min="1"/></div>
+  <div style="display:flex;gap:9px"><button class="btn btn-g btn-f" onclick="closeModal('restock-modal')">Cancel</button><button class="btn btn-p btn-f" onclick="doRestock()">Add stock</button></div>
+</div></div>
+
+<div class="mb" id="rcpt-modal"><div class="modal">
+  <div class="mt"><span>Send Receipt</span><button class="mc" onclick="closeModal('rcpt-modal')">✕</button></div>
+  <div class="rp" id="rcpt-prev"></div>
+  <div class="fg"><label>Send to phone number (SMS)</label><input type="text" id="rcpt-phone" placeholder="07xxxxxxxx"/></div>
+  <div style="display:flex;gap:9px;margin-top:3px"><button class="btn btn-g btn-f" onclick="closeModal('rcpt-modal')">Close</button><button class="btn btn-mp btn-f" onclick="sendRcpt()">📲 Send SMS Receipt</button></div>
+</div></div>
+
+<div class="mb" id="exp-modal"><div class="modal">
+  <div class="mt"><span>Add Expense</span><button class="mc" onclick="closeModal('exp-modal')">✕</button></div>
+  <div class="fg"><label>Description</label><input type="text" id="ed" placeholder="e.g. Monthly electricity bill"/></div>
+  <div class="fr"><div class="fg"><label>Category</label><select id="ec2"><option>Rent</option><option>Electricity</option><option>Water</option><option>Salaries</option><option>Stock Purchase</option><option>Transport</option><option>Marketing</option><option>Equipment</option><option>Packaging</option><option>Other</option></select></div><div class="fg"><label>Amount (KSh)</label><input type="number" id="ea" placeholder="0"/></div></div>
+  <div class="fr"><div class="fg"><label>Paid via</label><select id="ep"><option value="cash">Cash</option><option value="mpesa">M-Pesa</option><option value="bank">Bank Transfer</option></select></div><div class="fg"><label>Receipt ref (optional)</label><input type="text" id="er" placeholder="e.g. INV-0042"/></div></div>
+  <div style="display:flex;gap:9px;margin-top:3px"><button class="btn btn-g btn-f" onclick="closeModal('exp-modal')">Cancel</button><button class="btn btn-p btn-f" onclick="saveExp()">Save expense</button></div>
+</div></div>
+
+<div class="mb" id="sup-modal"><div class="modal">
+  <div class="mt"><span id="sup-mtitle">Add Supplier</span><button class="mc" onclick="closeModal('sup-modal')">✕</button></div>
+  <input type="hidden" id="edit-sid"/>
+  <div class="fg"><label>Supplier name</label><input type="text" id="sn" placeholder="e.g. Nairobi Hair Wholesale"/></div>
+  <div class="fr"><div class="fg"><label>Phone</label><input type="text" id="sph" placeholder="07xxxxxxxx"/></div><div class="fg"><label>WhatsApp</label><input type="text" id="swa" placeholder="07xxxxxxxx"/></div></div>
+  <div class="fg"><label>What they supply</label><input type="text" id="ssu" placeholder="e.g. Hair extensions, wigs"/></div>
+  <div class="fg"><label>Notes</label><textarea id="sno" rows="2" placeholder="Payment terms, delivery days, etc."></textarea></div>
+  <div style="display:flex;gap:9px;margin-top:3px"><button class="btn btn-g btn-f" onclick="closeModal('sup-modal')">Cancel</button><button class="btn btn-p btn-f" onclick="saveSup()">Save supplier</button></div>
+</div></div>
+
+<div class="toast" id="toast"><div class="tdot" id="tdot"></div><span id="tmsg"></span></div>
+
+<script>
+const API='http://localhost:5000/api';
+let prods=[],allSales=[],chatHist=[],selPay_='cash',curDays=7,saleDays=7;
+let lastSaleId=null,lastPhone='',ud={};
+let selBizType='salon';
+let rC,pC,eC;
+const OBK='duka_smart_ud';
+let appLaunched=false;
+let loadedPages={};
+
+if(window.Chart){
+  Chart.defaults.animation=false;
+  Chart.defaults.responsive=true;
+  Chart.defaults.maintainAspectRatio=false;
+}
+
+// Prevent layout shifts during loading
+window.addEventListener('DOMContentLoaded',()=>{
+  const saved=localStorage.getItem(OBK);
+  if(saved){
+    try{
+      ud=JSON.parse(saved);
+      launch();
+    }catch(e){
+      console.error('Storage error:',e);
+      localStorage.removeItem(OBK);
+    }
+  }
+}, {once:true});
+
+// ── ONBOARDING ──
+function obNext(s){
+  if(s===2){const n=g('ob-name').value.trim(),b=g('ob-biz').value.trim(),p=g('ob-phone').value.trim();if(!n||!b||!p){toast('Please fill all fields','red');return;}}
+  document.querySelectorAll('.ob-step').forEach(x=>x.classList.remove('active'));
+  g('ob-'+s).classList.add('active');
+  g('ob-prog').style.width=({1:33,2:66,3:100}[s])+'%';
+}
+function submitObStepOne(event){
+  event.preventDefault();
+  obNext(2);
+}
+function selBiz(t){selBizType=t;document.querySelectorAll('.btype-opt').forEach(o=>o.classList.remove('sel'));g('bt-'+t)?.classList.add('sel');}
+async function finishOb(){
+  const name=g('ob-name').value.trim()||'Owner',biz=g('ob-biz').value.trim()||'My Duka',phone=g('ob-phone').value.trim()||'0700000000';
+  ud={name,biz,phone,type:selBizType};
+  localStorage.setItem(OBK,JSON.stringify(ud));
+  await api('/auth/login','POST',{name,business_name:biz,phone,business_type:selBizType});
+  launch();
+}
+function launch(){
+  if(appLaunched)return;
+  appLaunched=true;
+  g('onboarding').style.display='none';g('app').style.display='flex';
+  applyUD();
+  // Load dashboard once on launch, not repeatedly
+  if(!loadedPages.dashboard){
+    loadDash();
+    loadedPages.dashboard=true;
+  }
+  // Load POS products once
+  if(!loadedPages.pos){
+    loadPosProd();
+    loadedPages.pos=true;
+  }
+}
+function applyUD(){
+  const h=new Date().getHours(),gr=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  g('dash-greet').textContent=gr+', '+(ud.name?.split(' ')[0]||'there')+' 👋';
+  g('sb-biz').textContent=ud.biz||'My Business';
+  const tm={salon:'Hair Salon',hardware:'Hardware Store',boutique:'Boutique',general:'General Shop',pharmacy:'Pharmacy',food:'Food & Beverages'};
+  g('sb-type').textContent=tm[ud.type]||'SME';
+}
+
+// ── CORE ──
+function g(id){return document.getElementById(id);}
+function toast(msg,type='green'){
+  const c={green:'var(--green)',red:'var(--red)',amber:'var(--amber)',mpesa:'var(--mpesa)',blue:'var(--blue)'};
+  g('tdot').style.background=c[type]||c.green;g('tmsg').textContent=msg;
+  const t=g('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200);
+}
+function openModal(id){g(id).classList.add('open');}
+function closeModal(id){g(id).classList.remove('open');}
+async function api(path,method='GET',body=null){
+  const o={method,headers:{'Content-Type':'application/json'}};
+  if(body)o.body=JSON.stringify(body);
+  try{const r=await fetch(API+path,o);return await r.json();}catch{return null;}
+}
+function fmt(iso){const d=new Date(iso);return d.toLocaleDateString('en-KE',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+// ── NAV ──
+function showPage(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  g('page-'+name).classList.add('active');
+  if(el)el.classList.add('active');
+  // Only load page data if not already loaded in this session (prevents excessive reloads)
+  if(!loadedPages[name]){
+    ({dashboard:loadDash,pos:loadPosProd,inventory:loadInv,sales:loadSales,expenses:loadExp,suppliers:loadSup})[name]?.();
+    loadedPages[name]=true;
+  }
+}
+
+// ── DATE RANGE ──
+function setDays(d,el){curDays=d;document.querySelectorAll('#dash-tabs .dtab').forEach(t=>t.classList.remove('active'));el.classList.add('active');loadDash();}
+function setSalesDays(d,el){saleDays=d;document.querySelectorAll('#page-sales .dtab').forEach(t=>t.classList.remove('active'));el.classList.add('active');loadSales();}
+
+// Add page refresh functions that can be called manually
+function refreshDash(){loadDash();}
+function refreshPos(){loadPosProd();}
+function refreshInv(){loadInv();}
+function refreshSales(){loadSales();}
+function refreshExp(){loadExp();}
+function refreshSup(){loadSup();}
+
+// ── DASHBOARD ──
+async function loadDash(){
+  const [sum,expS]=await Promise.all([api('/sales/summary?days='+curDays),api('/expenses/summary?days='+curDays)]);
+  if(!sum)return;
+  g('m-rev').textContent='KSh '+(sum.total_revenue||0).toLocaleString();
+  g('m-tx').textContent=sum.total_transactions||0;
+  g('m-gp').textContent='KSh '+(sum.gross_profit||0).toLocaleString();
+  g('m-rev-p').textContent=curDays===1?'Today':curDays+' days';
+  const expT=expS?.total||0,net=(sum.gross_profit||0)-expT;
+  g('m-np').textContent='KSh '+net.toLocaleString();
+  g('m-np').style.color=net>=0?'var(--green)':'var(--red)';
+  const low=sum.low_stock_count||0;
+  if(low>0){g('low-banner').style.display='flex';g('low-msg').textContent=`${low} item(s) low: ${sum.low_stock_items.slice(0,3).map(p=>p.name).join(', ')}`;const b=g('nav-lb');b.textContent=low;b.style.display='inline';}
+  else{g('low-banner').style.display='none';g('nav-lb').style.display='none';}
+  g('top-body').innerHTML=(sum.top_products||[]).map(p=>`<tr><td>${p.name}</td><td>${p.qty}</td><td>KSh ${p.revenue.toLocaleString()}</td></tr>`).join('')||'<tr><td colspan="3" style="color:var(--muted)">No sales yet</td></tr>';
+  const dl=(sum.daily_revenue||[]).map(d=>d.date.slice(5)),rv=(sum.daily_revenue||[]).map(d=>d.revenue);
+  if(rC)rC.destroy();
+  rC=new Chart(g('rc'),{type:'bar',data:{labels:dl,datasets:[{data:rv,backgroundColor:'rgba(42,223,138,.18)',borderColor:'#2adf8a',borderWidth:1.5,borderRadius:5,hoverBackgroundColor:'rgba(42,223,138,.3)'}]},options:{animation:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#888784',font:{size:11}}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#888784',font:{size:11},callback:v=>'KSh'+(v>=1000?(v/1000).toFixed(0)+'k':v)}}},responsive:true,maintainAspectRatio:false}});
+  const sp=sum.payment_split||[];
+  if(pC)pC.destroy();
+  if(sp.length)pC=new Chart(g('pc'),{type:'doughnut',data:{labels:sp.map(p=>p.method==='mpesa'?'M-Pesa':'Cash'),datasets:[{data:sp.map(p=>p.total),backgroundColor:['#00a651','#f5c542'],borderWidth:0,hoverOffset:4}]},options:{animation:false,plugins:{legend:{labels:{color:'#888784',font:{size:12}}}},responsive:true,maintainAspectRatio:false,cutout:'62%'}});
+  const cats=expS?.by_category||[];
+  if(eC)eC.destroy();
+  if(cats.length)eC=new Chart(g('ec'),{type:'bar',data:{labels:cats.map(c=>c.category),datasets:[{data:cats.map(c=>c.total),backgroundColor:'rgba(167,139,250,.18)',borderColor:'#a78bfa',borderWidth:1.5,borderRadius:5}]},options:{animation:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#888784',font:{size:10},callback:v=>'KSh'+(v>=1000?(v/1000).toFixed(0)+'k':v)}},y:{grid:{display:false},ticks:{color:'#888784',font:{size:10}}}},responsive:true,maintainAspectRatio:false}});
+  loadTip();
+}
+async function loadTip(){const r=await api('/notifications/tip');g('tip-text').textContent=r?.tip||'Check your top sellers and ensure you have at least 2 weeks of stock before the weekend rush.';}
+async function doSummary(){
+  const r=await api('/notifications/daily-summary','POST',{phone:ud.phone||'0712345678'});
+  if(r?.success){if(r.simulated){toast('Preview ready (add AT keys for real SMS)','amber');alert('📲 SMS Preview:\n\n'+r.preview);}else toast('Summary sent!','mpesa');}
+  else toast('Failed to send summary','red');
+}
+
+// ── POS ──
+async function loadPosProd(){
+  prods=await api('/products/')||[];
+  const s=g('pos-prod');
+  s.innerHTML='<option value="">Select a product...</option>'+prods.map(p=>`<option value="${p.id}" data-price="${p.unit_price}" data-stock="${p.quantity}">${p.name} (${p.quantity} in stock) — KSh ${p.unit_price.toLocaleString()}</option>`).join('');
+}
+function updPrice(){const s=g('pos-prod'),o=s.options[s.selectedIndex];if(o?.dataset.price){g('pos-price').value=o.dataset.price;updTotal();}}
+function updTotal(){const q=parseFloat(g('pos-qty').value)||0,p=parseFloat(g('pos-price').value)||0,t=q*p;g('pos-sub').textContent='KSh '+t.toLocaleString();g('pos-tot').textContent='KSh '+t.toLocaleString();}
+function selPay(m){selPay_=m;g('po-cash').className='po'+(m==='cash'?' po-cash':'');g('po-mpesa').className='po'+(m==='mpesa'?' po-mpesa':'');g('mpesa-f').style.display=m==='mpesa'?'block':'none';}
+async function doSale(){
+  const pid=g('pos-prod').value,qty=parseInt(g('pos-qty').value),price=parseFloat(g('pos-price').value),cph=g('pos-cphone').value.trim();
+  if(!pid||!qty||!price){toast('Fill all required fields','red');return;}
+  const btn=g('pos-btn');btn.disabled=true;btn.textContent='Processing...';
+  const sale=await api('/sales/','POST',{product_id:parseInt(pid),quantity_sold:qty,unit_price:price,payment_method:selPay_,customer_name:g('pos-cname').value,customer_phone:cph});
+  if(!sale||sale.error){toast(sale?.error||'Sale failed','red');btn.disabled=false;btn.textContent='Complete Sale';return;}
+  lastSaleId=sale.id;lastPhone=cph;
+  allSales.unshift(sale);
+  if(selPay_==='mpesa'){const ph=g('mpesa-ph').value||cph;if(ph){const r=await api('/payments/mpesa/stk','POST',{phone:ph,amount:sale.total_amount,sale_id:sale.id});if(r?.success)toast('M-Pesa confirmed! Ref: '+r.mpesa_ref,'mpesa');}}
+  else toast('Sale recorded — KSh '+sale.total_amount.toLocaleString()+' cash','green');
+  g('rcpt-btn').disabled=false;btn.disabled=false;btn.textContent='Complete Sale';
+  ['pos-prod','pos-cname','pos-cphone','pos-price','mpesa-ph'].forEach(id=>g(id).value='');
+  g('pos-qty').value='1';updTotal();loadPosProd();
+}
+
+// ── RECEIPT ──
+function buildRcpt(sale,phone){
+  if(!sale)return'(Sale data not available)';
+  const biz=ud.biz||'Grace Beauty Palace',d=new Date(sale.created_at||Date.now());
+  return `Receipt from ${biz}\n${'─'.repeat(28)}\nItem:    ${sale.product_name||''}\nQty:     ${sale.quantity_sold||''}\nAmount:  KSh ${(sale.total_amount||0).toLocaleString()}\nPayment: ${(sale.payment_method||'').toUpperCase()}${sale.mpesa_ref?'\nRef:     '+sale.mpesa_ref:''}\nDate:    ${d.toLocaleDateString('en-KE',{day:'2-digit',month:'short',year:'numeric'})}\n${'─'.repeat(28)}\nThank you for shopping with us!`;
+}
+function openRcpt(){
+  if(!lastSaleId)return;
+  const sale=allSales.find(s=>s.id===lastSaleId);
+  g('rcpt-prev').textContent=buildRcpt(sale,lastPhone);
+  g('rcpt-phone').value=lastPhone;
+  openModal('rcpt-modal');
+}
+async function sendRcpt(){
+  const phone=g('rcpt-phone').value.trim();
+  if(!phone){toast('Enter a phone number','red');return;}
+  const r=await api('/notifications/receipt','POST',{sale_id:lastSaleId,phone});
+  if(r?.success){if(r.simulated){toast('Preview ready (add AT keys for real SMS)','amber');alert('📲 SMS Preview:\n\n'+(r.preview||r.message));}else toast('Receipt sent to '+phone,'mpesa');closeModal('rcpt-modal');}
+  else toast(r?.error||'Failed to send','red');
+}
+function quickRcpt(sid,phone){
+  lastSaleId=sid;lastPhone=phone;
+  const sale=allSales.find(s=>s.id===sid);
+  g('rcpt-prev').textContent=buildRcpt(sale,phone);
+  g('rcpt-phone').value=phone;
+  openModal('rcpt-modal');
+}
+
+// ── INVENTORY ──
+async function loadInv(){prods=await api('/products/')||[];renderInv();}
+function renderInv(){
+  const q=g('inv-s').value.toLowerCase(),fl=prods.filter(p=>p.name.toLowerCase().includes(q)||(p.category||'').toLowerCase().includes(q));
+  g('inv-body').innerHTML=fl.map(p=>{
+    const m=p.cost_price>0?Math.round(((p.unit_price-p.cost_price)/p.unit_price)*100):null;
+    const mc=m===null?'var(--muted)':m>=40?'var(--green)':m>=20?'var(--amber)':'var(--red)';
+    const sc=p.quantity===0?'slow':p.low_stock?'slow':p.quantity<=p.reorder_level*1.5?'swarn':'sok';
+    const sl=p.quantity===0?'Out of stock':p.low_stock?'Low stock':'In stock';
+    return `<tr><td><strong>${p.name}</strong></td><td><span style="color:var(--muted);font-size:12px">${p.category||'—'}</span></td><td>KSh ${p.unit_price.toLocaleString()}</td><td style="min-width:80px">${m!==null?`<span style="color:${mc};font-weight:600">${m}%</span><div class="mb-bar"><div class="mf" style="width:${Math.min(m,100)}%;background:${mc}"></div></div>`:'<span style="color:var(--muted2);font-size:12px">—</span>'}</td><td>${p.quantity} <span style="color:var(--muted);font-size:12px">${p.unit||'pcs'}</span></td><td><span class="spill ${sc}">${sl}</span></td><td><div style="display:flex;gap:4px"><button class="btn btn-sm btn-a" onclick="openRestock2(${p.id},'${p.name.replace(/'/g,"\\'")}')">Restock</button><button class="btn btn-sm btn-g" onclick="openEditP(${p.id})">Edit</button><button class="btn btn-sm btn-d" onclick="delProd(${p.id})">✕</button></div></td></tr>`;
+  }).join('')||'<tr><td colspan="7" style="color:var(--muted);text-align:center;padding:22px">No products found</td></tr>';
+}
+function openAddProd(){g('prod-mtitle').textContent='Add Product';g('edit-pid').value='';['pn','pc','pp','pcp','pq','pr'].forEach(id=>g(id).value='');openModal('prod-modal');}
+function openEditP(id){const p=prods.find(x=>x.id===id);if(!p)return;g('prod-mtitle').textContent='Edit Product';g('edit-pid').value=id;g('pn').value=p.name;g('pc').value=p.category||'';g('pp').value=p.unit_price;g('pcp').value=p.cost_price||'';g('pq').value=p.quantity;g('pr').value=p.reorder_level;openModal('prod-modal');}
+async function saveProd(){
+  const id=g('edit-pid').value,data={name:g('pn').value,category:g('pc').value,unit_price:parseFloat(g('pp').value),cost_price:parseFloat(g('pcp').value)||0,quantity:parseInt(g('pq').value)||0,reorder_level:parseInt(g('pr').value)||5};
+  if(!data.name||!data.unit_price){toast('Name and price required','red');return;}
+  const r=id?await api('/products/'+id,'PUT',data):await api('/products/','POST',data);
+  if(r?.id){toast(id?'Product updated':'Product added','green');closeModal('prod-modal');loadInv();}else toast('Error saving','red');
+}
+async function delProd(id){if(!confirm('Delete this product?'))return;await api('/products/'+id,'DELETE');toast('Deleted','amber');loadInv();}
+function openRestock2(id,name){g('restock-id').value=id;g('restock-lbl').textContent='Add units for: '+name;g('restock-q').value='';openModal('restock-modal');}
+async function doRestock(){
+  const id=g('restock-id').value,q=parseInt(g('restock-q').value);
+  if(!q||q<1){toast('Enter a valid quantity','red');return;}
+  const r=await api('/stock/restock','POST',{product_id:parseInt(id),quantity:q});
+  if(r?.id){toast('Stock updated!','green');closeModal('restock-modal');loadInv();}else toast('Error','red');
+}
+
+// ── SALES LOG ──
+async function loadSales(){
+  allSales=await api('/sales/?days='+saleDays)||[];
+  g('sales-body').innerHTML=allSales.map(s=>{
+    const pc=s.payment_method==='mpesa'?'pmp':'pa2',pl=s.payment_method==='mpesa'?'M-Pesa':'Cash';
+    return `<tr><td style="color:var(--muted);font-size:12px;white-space:nowrap">${fmt(s.created_at)}</td><td><strong>${s.product_name}</strong></td><td>${s.quantity_sold}</td><td style="font-weight:600">KSh ${s.total_amount.toLocaleString()}</td><td><span class="pill ${pc}">${pl}${s.mpesa_ref?' · '+s.mpesa_ref:''}</span></td><td style="color:var(--muted);font-size:12px">${s.customer_name||'—'}</td><td>${s.customer_phone?`<button class="btn btn-sm btn-g" onclick="quickRcpt(${s.id},'${s.customer_phone}')">📲</button>`:'<span style="color:var(--muted2)">—</span>'}</td></tr>`;
+  }).join('')||'<tr><td colspan="7" style="color:var(--muted);text-align:center;padding:22px">No sales in this period</td></tr>';
+}
+
+// ── EXPENSES ──
+async function loadExp(){
+  const [ex,sum]=await Promise.all([api('/expenses/?days=30'),api('/expenses/summary?days=30')]);
+  if(sum){
+    g('exp-tot').textContent='KSh '+(sum.total||0).toLocaleString();
+    g('exp-top').textContent=sum.by_category?.[0]?.category||'—';
+    const rs=await api('/sales/summary?days=30');
+    const net=(rs?.gross_profit||0)-(sum.total||0);
+    g('exp-net').textContent='KSh '+net.toLocaleString();
+    g('exp-net').style.color=net>=0?'var(--green)':'var(--red)';
+  }
+  const cc={Rent:'var(--red)',Electricity:'var(--amber)',Salaries:'var(--blue)',Water:'var(--blue)','Stock Purchase':'var(--green)',Transport:'var(--purple)',Marketing:'var(--mpesa)',Other:'var(--muted)'};
+  g('exp-body').innerHTML=(ex||[]).map(e=>{const cl=cc[e.category]||'var(--muted)';return `<tr><td style="color:var(--muted);font-size:12px;white-space:nowrap">${fmt(e.created_at)}</td><td><strong>${e.description}</strong></td><td><span class="catbadge" style="background:${cl}1a;color:${cl}">${e.category}</span></td><td style="font-weight:600;color:var(--red)">KSh ${e.amount.toLocaleString()}</td><td><span class="pill ${e.paid_via==='mpesa'?'pmp':'pa2'}">${e.paid_via}</span></td><td><button class="btn btn-sm btn-d" onclick="delExp(${e.id})">✕</button></td></tr>`;}).join('')||'<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:22px">No expenses recorded</td></tr>';
+}
+async function saveExp(){
+  const data={description:g('ed').value,category:g('ec2').value,amount:parseFloat(g('ea').value),paid_via:g('ep').value,receipt_ref:g('er').value};
+  if(!data.description||!data.amount){toast('Description and amount required','red');return;}
+  const r=await api('/expenses/','POST',data);
+  if(r?.id){toast('Expense saved','green');closeModal('exp-modal');loadExp();}else toast('Error','red');
+}
+async function delExp(id){if(!confirm('Delete this expense?'))return;await api('/expenses/'+id,'DELETE');toast('Deleted','amber');loadExp();}
+
+// ── SUPPLIERS ──
+async function loadSup(){
+  const list=await api('/suppliers/')||[];
+  if(!list.length){g('sup-grid').innerHTML='<div style="color:var(--muted);padding:16px;grid-column:1/-1">No suppliers yet. Add your first one!</div>';return;}
+  g('sup-grid').innerHTML=list.map(s=>{
+    const wa=(s.whatsapp||s.phone||'').replace(/^0/,'254').replace(/\s/g,'');
+    const tags=(s.supplies||'').split(',').filter(Boolean).map(x=>`<span class="pill pg" style="font-size:10px;margin-right:2px;margin-bottom:2px">${x.trim()}</span>`).join('');
+    return `<div class="sup-card"><div class="sup-name">${s.name}</div><div style="margin-bottom:7px">${tags}</div>${s.notes?`<div style="font-size:12px;color:var(--muted);margin-bottom:11px">${s.notes}</div>`:''}<div style="display:flex;gap:6px;flex-wrap:wrap">${s.phone?`<a href="tel:${s.phone}" class="btn btn-sm btn-g">📞 Call</a>`:''}${wa?`<a href="https://wa.me/${wa}?text=Hi+${encodeURIComponent(s.name)}%2C+I+need+to+order+stock." target="_blank" class="btn btn-sm btn-mp">💬 WhatsApp</a>`:''}<button class="btn btn-sm btn-g" onclick="openEditSup(${s.id})">Edit</button><button class="btn btn-sm btn-d" onclick="delSup(${s.id})">✕</button></div></div>`;
+  }).join('');
+}
+async function openEditSup(id){
+  const list=await api('/suppliers/')||[];const s=list.find(x=>x.id===id);if(!s)return;
+  g('sup-mtitle').textContent='Edit Supplier';g('edit-sid').value=id;g('sn').value=s.name;g('sph').value=s.phone||'';g('swa').value=s.whatsapp||'';g('ssu').value=s.supplies||'';g('sno').value=s.notes||'';openModal('sup-modal');
+}
+async function saveSup(){
+  const id=g('edit-sid').value,data={name:g('sn').value,phone:g('sph').value,whatsapp:g('swa').value||g('sph').value,supplies:g('ssu').value,notes:g('sno').value};
+  if(!data.name){toast('Supplier name required','red');return;}
+  const r=id?await api('/suppliers/'+id,'PUT',data):await api('/suppliers/','POST',data);
+  if(r?.id){toast(id?'Supplier updated':'Supplier added','green');closeModal('sup-modal');loadSup();}else toast('Error','red');
+}
+async function delSup(id){if(!confirm('Delete this supplier?'))return;await api('/suppliers/'+id,'DELETE');toast('Deleted','amber');loadSup();}
+
+// ── AI CHAT ──
+async function doChat(){
+  const inp=g('chat-in'),msg=inp.value.trim();if(!msg)return;
+  addMsg(msg,'cu');inp.value='';
+  const w=g('chat-wrap');
+  const t=document.createElement('div');t.className='cm ct';t.id='typing';t.innerHTML='<div class="dp"><span></span><span></span><span></span></div>';w.appendChild(t);w.scrollTop=w.scrollHeight;
+  chatHist.push({role:'user',content:msg});
+  const r=await api('/ai/chat','POST',{message:msg,history:chatHist});
+  g('typing')?.remove();
+  const rep=r?.reply||'Samahani, kuna tatizo. Jaribu tena.';
+  addMsg(rep,'ca');chatHist.push({role:'assistant',content:rep});
+}
+function addMsg(msg,cls){const w=g('chat-wrap');const d=document.createElement('div');d.className='cm '+cls;d.textContent=msg;w.appendChild(d);w.scrollTop=w.scrollHeight;}
+function sugg(t){g('chat-in').value=t;doChat();}
+</script>
+</body>
+</html>
