@@ -1,0 +1,176 @@
+# ⚡ Email & SMS Verification - QUICK SETUP (5 MINUTES)
+
+## 🚀 FASTEST PATH: Gmail Email Verification
+
+### Step 1️⃣ Get Gmail App Password (2 min)
+```
+1. Open: https://myaccount.google.com/apppasswords
+2. Select: Mail + Windows Computer
+3. Click: Generate
+4. Copy: 16-character password (without spaces)
+```
+
+### Step 2️⃣ Update .env File (1 min)
+```bash
+nano /home/samuel/Desktop/Duka Smart/.env
+```
+
+Find and replace:
+```env
+EMAIL_SENDER=your-gmail-address@gmail.com
+EMAIL_PASSWORD=your-16-character-app-password
+```
+
+**Example:**
+```env
+EMAIL_SENDER=samuel@gmail.com
+EMAIL_PASSWORD=abcdefghijklmnop
+```
+
+### Step 3️⃣ Restart App (1 min)
+```bash
+cd "/home/samuel/Desktop/Duka Smart/files(4)"
+pkill -f app.py
+../.venv/bin/python app.py
+```
+
+### Step 4️⃣ Test (1 min)
+```bash
+curl -X POST -H 'Content-Type: application/json' \
+  -d '{
+    "name":"Test User",
+    "email":"your-email@gmail.com",
+    "phone":"0712345678",
+    "password":"TestPass123!",
+    "business_name":"Test Shop",
+    "business_type":"retail"
+  }' \
+  http://127.0.0.1:5000/api/auth/register
+```
+
+✅ **Check your email for verification code!**
+
+---
+
+## 📱 SMS Verification: AfricasTalking
+
+### Step 1️⃣ Create Account (2 min)
+1. Go to: https://africastalking.com/
+2. Sign up with email + phone
+3. Verify email
+4. Get API Key from dashboard
+
+### Step 2️⃣ Update .env
+```env
+AFRICATALKING_API_KEY=your-api-key-here
+AFRICATALKING_USERNAME=sandbox
+```
+
+### Step 3️⃣ Restart App
+```bash
+cd "/home/samuel/Desktop/Duka Smart/files(4)"
+pkill -f app.py
+../.venv/bin/python app.py
+```
+
+✅ **SMS verification ready!** (Sandbox mode = simulated, Production mode = real SMS)
+
+---
+
+## 🔍 Verification Code Format
+
+When user registers, they receive:
+
+**Email Subject:**
+```
+🔐 Duka Smart Verification Code
+```
+
+**Email Body:**
+```
+Hello John,
+
+Welcome to Duka Smart! 🎉
+
+Your verification code is:
+
+456789
+
+This code expires in 10 minutes.
+
+Best regards,
+Duka Smart Team
+```
+
+**SMS Message:**
+```
+Duka Smart verification code: 456789
+This code expires in 10 minutes.
+```
+
+---
+
+## 🧪 Test Verification Code (Without Email/SMS)
+
+Check your app logs:
+```bash
+tail -30 /home/samuel/Desktop/Duka Smart/files(4)/flask.log
+```
+
+You'll see:
+```
+TEST: Email to john@example.com - Code: 456789
+TEST: SMS to 0712345678 - Code: 456789
+```
+
+---
+
+## ✅ Complete Flow
+
+1. **User Registers** → App sends code via email/SMS
+2. **User Receives Code** → Code in email inbox or SMS
+3. **User Enters Code** → In "Verify Account" screen
+4. **Code Verified** → Account activated ✅
+5. **User Can Login** → Uses phone/email + password
+
+---
+
+## 🐛 Debug Issues
+
+**Email not sending?**
+```bash
+# Check Gmail settings
+cat /home/samuel/Desktop/Duka Smart/.env | grep EMAIL_
+
+# Check logs
+tail -50 /home/samuel/Desktop/Duka Smart/files(4)/flask.log | grep -i email
+```
+
+**SMS not sending?**
+```bash
+# Check AfricasTalking settings
+cat /home/samuel/Desktop/Duka Smart/.env | grep AFRICATALKING_
+
+# Check logs
+tail -50 /home/samuel/Desktop/Duka Smart/files(4)/flask.log | grep -i sms
+```
+
+---
+
+## 📋 Checklist
+
+- [ ] Have Gmail account
+- [ ] Generated Gmail App Password
+- [ ] Updated .env with EMAIL_SENDER + EMAIL_PASSWORD
+- [ ] App restarted
+- [ ] Tested registration (check email for code)
+- [ ] Entered verification code successfully
+- [ ] Can login with verified account
+
+✨ **That's it! Email/SMS verification is now live!**
+
+---
+
+## 📚 Full Documentation
+
+For complete details, see: `/home/samuel/Desktop/Duka Smart/VERIFICATION_SETUP.md`

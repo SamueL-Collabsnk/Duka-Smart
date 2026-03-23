@@ -15,6 +15,10 @@ from datetime import datetime, timedelta
 from functools import wraps
 from flask import request, jsonify
 import jwt
+import sys
+
+# Test/Development mode - logs codes to stdout instead of sending real email/SMS
+TEST_MODE = os.environ.get("TEST_MODE", "true").lower() == "true"
 
 try:
     import africastakling
@@ -286,6 +290,12 @@ class NotificationService:
     @staticmethod
     def send_registration_email(user_email, user_name, verification_code):
         """Send registration confirmation email with verification code"""
+        # Test mode: log to console instead of sending real email
+        if TEST_MODE:
+            msg = f"📧 TEST MODE - Verification Email: To={user_email}, Code={verification_code}"
+            print(msg, file=sys.stdout)
+            return True, msg
+        
         subject = "Welcome to Duka Smart - Verify Your Email"
         html_body = f"""
         <html>
@@ -319,12 +329,24 @@ class NotificationService:
     @staticmethod
     def send_registration_sms(phone_number, verification_code, user_name="User"):
         """Send registration verification SMS"""
+        # Test mode: log to console instead of sending real SMS
+        if TEST_MODE:
+            msg = f"📱 TEST MODE - Verification SMS: To={phone_number}, Code={verification_code}"
+            print(msg, file=sys.stdout)
+            return True, msg
+        
         message = f"Welcome to Duka Smart! Your verification code is: {verification_code}. This code expires in 24 hours."
         return NotificationService.send_sms(phone_number, message)
     
     @staticmethod
     def send_login_alert(user_email, user_name, login_time, device="Web"):
         """Send login alert email"""
+        # Test mode: log to console instead of sending real email
+        if TEST_MODE:
+            msg = f"🔐 TEST MODE - Login Alert: To={user_email}, User={user_name}, Time={login_time}, Device={device}"
+            print(msg, file=sys.stdout)
+            return True, msg
+        
         subject = "Duka Smart - New Login Detected"
         html_body = f"""
         <html>

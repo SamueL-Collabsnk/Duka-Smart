@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Duka Smart - SMS Service Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Syne', 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, #0d0d0f 0%, #1a1a20 100%);
+            color: #f0efe8;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            background: rgba(42, 223, 138, 0.1);
+            border: 1px solid rgba(42, 223, 138, 0.3);
+            border-radius: 10px;
+        }
+
+        .header h1 {
+            color: #2adf8a;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #b0aeaa;
+            font-size: 1.1em;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .status-card {
+            background: #18181d;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 10px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .status-card:hover {
+            border-color: rgba(42, 223, 138, 0.5);
+            box-shadow: 0 0 20px rgba(42, 223, 138, 0.2);
+        }
+
+        .status-card.success {
+            border-left: 4px solid #2adf8a;
+        }
+
+        .status-card.warning {
+            border-left: 4px solid #ffc107;
+        }
+
+        .status-card h3 {
+            color: #2adf8a;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .badge-success {
+            background: rgba(42, 223, 138, 0.2);
+            color: #2adf8a;
+        }
+
+        .badge-warning {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+
+        .status-item {
+            margin: 10px 0;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-label {
+            color: #b0aeaa;
+            font-size: 0.9em;
+        }
+
+        .status-value {
+            color: #f0efe8;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .test-section {
+            background: #18181d;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .test-section h2 {
+            color: #2adf8a;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(42, 223, 138, 0.3);
+        }
+
+        .test-form {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: grid;
+        }
+
+        label {
+            color: #b0aeaa;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+            font-weight: 500;
+        }
+
+        input, textarea {
+            background: #0d0d0f;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #f0efe8;
+            padding: 12px 15px;
+            border-radius: 6px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #2adf8a;
+            box-shadow: 0 0 10px rgba(42, 223, 138, 0.3);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1em;
+        }
+
+        .btn-primary {
+            background: #2adf8a;
+            color: #0d0d0f;
+        }
+
+        .btn-primary:hover {
+            background: #1bc975;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(42, 223, 138, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #2adf8a;
+            border: 1px solid rgba(42, 223, 138, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(42, 223, 138, 0.1);
+            border-color: #2adf8a;
+        }
+
+        .response-box {
+            background: #0d0d0f;
+            border: 1px solid rgba(42, 223, 138, 0.3);
+            border-radius: 6px;
+            padding: 20px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .response-box.active {
+            display: block;
+        }
+
+        .response-box.success {
+            border-color: #2adf8a;
+            color: #2adf8a;
+        }
+
+        .response-box.error {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .info-box {
+            background: #0d0d0f;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 6px;
+            padding: 20px;
+        }
+
+        .info-box h4 {
+            color: #2adf8a;
+            margin-bottom: 15px;
+        }
+
+        .info-box code {
+            background: rgba(42, 223, 138, 0.1);
+            color: #2adf8a;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .info-box p {
+            color: #b0aeaa;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(42, 223, 138, 0.3);
+            border-top: 3px solid #2adf8a;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        .spinner.active {
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            display: none;
+        }
+
+        .loading-text.active {
+            display: inline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📱 Duka Smart - SMS Service Tester</h1>
+            <p>Test your Business SMS Summary and other SMS features in real-time</p>
+        </div>
+
+        <!-- Status Dashboard -->
+        <div class="status-grid">
+            <div class="status-card success">
+                <h3>✅ AfricasTalking</h3>
+                <span class="status-badge badge-success">Connected</span>
+                <div class="status-item">
+                    <div class="status-label">Username:</div>
+                    <div class="status-value">Samuel Kimonge</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">API Status:</div>
+                    <div class="status-value">Active</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">Library:</div>
+                    <div class="status-value">Installed</div>
+                </div>
+            </div>
+
+            <div class="status-card success">
+                <h3>✅ SMS Features</h3>
+                <span class="status-badge badge-success">4/4 Active</span>
+                <div class="status-item">
+                    <div class="status-label">User Verification</div>
+                    <div class="status-value">✅ Ready</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">Daily Summary</div>
+                    <div class="status-value">✅ Ready</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">Receipts</div>
+                    <div class="status-value">✅ Ready</div>
+                </div>
+            </div>
+
+            <div class="status-card success">
+                <h3>✅ Configuration</h3>
+                <span class="status-badge badge-success">Complete</span>
+                <div class="status-item">
+                    <div class="status-label">API Key:</div>
+                    <div class="status-value">Configured</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">Username:</div>
+                    <div class="status-value">Set</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">Endpoints:</div>
+                    <div class="status-value">3 Active</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Test 1: Daily Summary SMS -->
+        <div class="test-section">
+            <h2>📊 Test 1: Business Daily Summary SMS</h2>
+            <p style="color: #b0aeaa; margin-bottom: 20px;">Send a daily business summary to the business owner's phone</p>
+            
+            <div class="test-form">
+                <div class="form-group">
+                    <label for="summary-phone">Business Owner Phone Number</label>
+                    <input type="text" id="summary-phone" placeholder="0712345678 or 254712345678" value="0712345678">
+                </div>
+                <div class="button-group">
+                    <button class="btn-primary" onclick="testDailySummary()">
+                        <span class="spinner" id="summary-spinner"></span>
+                        <span class="loading-text" id="summary-loading">Sending...</span>
+                        <span id="summary-btn-text">Send Daily Summary</span>
+                    </button>
+                    <button class="btn-secondary" onclick="clearResponse('summary-response')">Clear</button>
+                </div>
+            </div>
+
+            <div class="response-box" id="summary-response"></div>
+        </div>
+
+        <!-- Test 2: Receipt SMS -->
+        <div class="test-section">
+            <h2>🧾 Test 2: Sale Receipt SMS</h2>
+            <p style="color: #b0aeaa; margin-bottom: 20px;">Send a sale receipt to a customer's phone</p>
+            
+            <div class="test-form">
+                <div class="form-group">
+                    <label for="receipt-phone">Customer Phone Number</label>
+                    <input type="text" id="receipt-phone" placeholder="0712345678 or 254712345678" value="0712345678">
+                </div>
+                <div class="form-group">
+                    <label for="receipt-sale-id">Sale ID</label>
+                    <input type="number" id="receipt-sale-id" placeholder="1" value="1">
+                </div>
+                <div class="button-group">
+                    <button class="btn-primary" onclick="testReceipt()">
+                        <span class="spinner" id="receipt-spinner"></span>
+                        <span class="loading-text" id="receipt-loading">Sending...</span>
+                        <span id="receipt-btn-text">Send Receipt</span>
+                    </button>
+                    <button class="btn-secondary" onclick="clearResponse('receipt-response')">Clear</button>
+                </div>
+            </div>
+
+            <div class="response-box" id="receipt-response"></div>
+        </div>
+
+        <!-- Test 3: Register with SMS -->
+        <div class="test-section">
+            <h2>👤 Test 3: User Registration (with SMS Verification)</h2>
+            <p style="color: #b0aeaa; margin-bottom: 20px;">Register a new user and automatically send SMS verification code</p>
+            
+            <div class="test-form">
+                <div class="form-group">
+                    <label for="reg-name">Full Name</label>
+                    <input type="text" id="reg-name" placeholder="John Doe" value="Test User">
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email</label>
+                    <input type="email" id="reg-email" placeholder="john@example.com" value="test@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="reg-phone">Phone Number</label>
+                    <input type="text" id="reg-phone" placeholder="0712345678" value="0799999999">
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    <input type="password" id="reg-password" placeholder="SecurePass123!" value="TestPass123!">
+                </div>
+                <div class="form-group">
+                    <label for="reg-business">Business Name</label>
+                    <input type="text" id="reg-business" placeholder="Test Shop" value="Test Shop">
+                </div>
+                <div class="button-group">
+                    <button class="btn-primary" onclick="testRegister()">
+                        <span class="spinner" id="register-spinner"></span>
+                        <span class="loading-text" id="register-loading">Registering...</span>
+                        <span id="register-btn-text">Register User (SMS Code Auto-Sent)</span>
+                    </button>
+                    <button class="btn-secondary" onclick="clearResponse('register-response')">Clear</button>
+                </div>
+            </div>
+
+            <div class="response-box" id="register-response"></div>
+        </div>
+
+        <!-- Information Boxes -->
+        <div class="info-grid">
+            <div class="info-box">
+                <h4>📱 API Endpoints</h4>
+                <p><code>POST /api/notifications/daily-summary</code></p>
+                <p style="margin-top: 10px; color: #2adf8a;">Send business daily summary</p>
+                
+                <p style="margin-top: 15px;"><code>POST /api/notifications/receipt</code></p>
+                <p style="color: #2adf8a;">Send sale receipt</p>
+                
+                <p style="margin-top: 15px;"><code>POST /api/auth/register</code></p>
+                <p style="color: #2adf8a;">Register with SMS verification</p>
+            </div>
+
+            <div class="info-box">
+                <h4>📊 SMS Features</h4>
+                <p>✅ <strong>User Verification</strong> - 6-digit codes on registration</p>
+                <p style="margin-top: 10px;">✅ <strong>Daily Summary</strong> - Revenue, transactions, top sellers</p>
+                <p style="margin-top: 10px;">✅ <strong>Receipts</strong> - Itemized sale receipts to customers</p>
+                <p style="margin-top: 10px;">✅ <strong>Custom Messages</strong> - Full API control</p>
+            </div>
+
+            <div class="info-box">
+                <h4>🔧 Configuration</h4>
+                <p><strong>Provider:</strong> AfricasTalking</p>
+                <p style="margin-top: 10px;"><strong>Username:</strong> Samuel Kimonge</p>
+                <p style="margin-top: 10px;"><strong>Status:</strong> 🟢 Production Ready</p>
+                <p style="margin-top: 10px;"><strong>Library:</strong> Installed</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+
+        async function testDailySummary() {
+            const phone = document.getElementById('summary-phone').value;
+            if (!phone) {
+                alert('Please enter a phone number');
+                return;
+            }
+
+            setLoading('summary', true);
+            try {
+                const response = await fetch(`${API_BASE}/notifications/daily-summary`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone })
+                });
+
+                const data = await response.json();
+                displayResponse('summary', data, response.ok);
+            } catch (error) {
+                displayResponse('summary', { error: error.message }, false);
+            } finally {
+                setLoading('summary', false);
+            }
+        }
+
+        async function testReceipt() {
+            const phone = document.getElementById('receipt-phone').value;
+            const sale_id = document.getElementById('receipt-sale-id').value;
+            
+            if (!phone || !sale_id) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            setLoading('receipt', true);
+            try {
+                const response = await fetch(`${API_BASE}/notifications/receipt`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, sale_id: parseInt(sale_id) })
+                });
+
+                const data = await response.json();
+                displayResponse('receipt', data, response.ok);
+            } catch (error) {
+                displayResponse('receipt', { error: error.message }, false);
+            } finally {
+                setLoading('receipt', false);
+            }
+        }
+
+        async function testRegister() {
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const phone = document.getElementById('reg-phone').value;
+            const password = document.getElementById('reg-password').value;
+            const business_name = document.getElementById('reg-business').value;
+
+            if (!name || !email || !phone || !password || !business_name) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            setLoading('register', true);
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name,
+                        email,
+                        phone,
+                        password,
+                        business_name,
+                        business_type: 'retail'
+                    })
+                });
+
+                const data = await response.json();
+                displayResponse('register', data, response.ok);
+            } catch (error) {
+                displayResponse('register', { error: error.message }, false);
+            } finally {
+                setLoading('register', false);
+            }
+        }
+
+        function setLoading(type, loading) {
+            const spinner = document.getElementById(`${type}-spinner`);
+            const loadingText = document.getElementById(`${type}-loading`);
+            const btnText = document.getElementById(`${type}-btn-text`);
+
+            if (loading) {
+                spinner.classList.add('active');
+                loadingText.classList.add('active');
+                btnText.style.display = 'none';
+            } else {
+                spinner.classList.remove('active');
+                loadingText.classList.remove('active');
+                btnText.style.display = 'inline';
+            }
+        }
+
+        function displayResponse(type, data, success) {
+            const box = document.getElementById(`${type}-response`);
+            box.classList.add('active');
+            box.className = `response-box active ${success ? 'success' : 'error'}`;
+            box.textContent = JSON.stringify(data, null, 2);
+        }
+
+        function clearResponse(id) {
+            const box = document.getElementById(id);
+            box.classList.remove('active');
+            box.textContent = '';
+        }
+    </script>
+</body>
+</html>

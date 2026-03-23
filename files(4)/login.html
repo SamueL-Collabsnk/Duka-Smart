@@ -4,7 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Duka Smart - Login & Register</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg: #0d0d0f;
+            --bg2: #141417;
+            --bg3: #1c1c21;
+            --card: #18181d;
+            --border: rgba(255, 255, 255, 0.07);
+            --border2: rgba(255, 255, 255, 0.13);
+            --text: #f0efe8;
+            --muted: #888784;
+            --muted2: #555350;
+            --green: #2adf8a;
+            --green-dim: rgba(42, 223, 138, 0.1);
+            --green-b: rgba(42, 223, 138, 0.25);
+            --red: #ff5a5a;
+            --red-dim: rgba(255, 90, 90, 0.1);
+            --blue: #4fa3f7;
+            --blue-dim: rgba(79, 163, 247, 0.1);
+            --r: 14px;
+            --rs: 8px;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -12,8 +35,9 @@
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'DM Sans', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -42,7 +66,7 @@
 
         .branding {
             flex: 1;
-            color: white;
+            color: var(--text);
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -50,17 +74,19 @@
         }
 
         .branding h1 {
+            font-family: 'Syne', sans-serif;
             font-size: 3.5rem;
             margin-bottom: 20px;
             font-weight: 700;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            letter-spacing: -0.5px;
         }
 
         .branding p {
             font-size: 1.2rem;
             margin-bottom: 30px;
             line-height: 1.6;
-            opacity: 0.95;
+            opacity: 0.8;
+            color: var(--muted);
         }
 
         .features {
@@ -73,32 +99,36 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            color: var(--text);
         }
 
         .features li:before {
             content: "✓";
             width: 30px;
             height: 30px;
-            background: rgba(255, 255, 255, 0.2);
+            background: var(--green-dim);
+            border: 1px solid var(--green-b);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: bold;
+            color: var(--green);
             flex-shrink: 0;
         }
 
         .auth-section {
             flex: 1;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
             overflow: hidden;
         }
 
         .tabs {
             display: flex;
-            border-bottom: 2px solid #f0f0f0;
+            border-bottom: 1px solid var(--border);
         }
 
         .tab-btn {
@@ -109,23 +139,28 @@
             font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
-            color: #666;
+            color: var(--muted);
             transition: all 0.3s;
             position: relative;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .tab-btn:hover {
+            color: var(--text);
         }
 
         .tab-btn.active {
-            color: #667eea;
+            color: var(--green);
         }
 
         .tab-btn.active::after {
             content: '';
             position: absolute;
-            bottom: -2px;
+            bottom: -1px;
             left: 0;
             right: 0;
-            height: 3px;
-            background: linear-gradient(135deg, #667eea, #764ba2);
+            height: 2px;
+            background: var(--green);
         }
 
         .tab-content {
@@ -155,8 +190,9 @@
             display: block;
             margin-bottom: 8px;
             font-weight: 500;
-            color: #333;
+            color: var(--text);
             font-size: 0.95rem;
+            font-family: 'DM Sans', sans-serif;
         }
 
         input[type="text"],
@@ -166,11 +202,13 @@
         select {
             width: 100%;
             padding: 12px;
-            border: 1.5px solid #ddd;
-            border-radius: 8px;
+            border: 1px solid var(--border2);
+            border-radius: var(--rs);
             font-size: 1rem;
             transition: all 0.3s;
-            font-family: inherit;
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg3);
+            color: var(--text);
         }
 
         input[type="text"]:focus,
@@ -179,46 +217,55 @@
         input[type="tel"]:focus,
         select:focus {
             outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            border-color: var(--green);
+            background: var(--bg3);
         }
 
         input::placeholder {
-            color: #999;
+            color: var(--muted2);
+        }
+
+        select option {
+            background: var(--bg3);
+            color: var(--text);
         }
 
         .btn {
             width: 100%;
             padding: 12px;
             border: none;
-            border-radius: 8px;
+            border-radius: var(--rs);
             font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s;
             text-transform: uppercase;
             letter-spacing: 0.5px;
+            font-family: 'DM Sans', sans-serif;
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
+            background: var(--green);
+            color: #0d0d0f;
             margin-top: 10px;
         }
 
         .btn-primary:hover {
+            background: #22c97a;
             transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
         }
 
         .btn-secondary {
-            background: #f5f5f5;
-            color: #333;
+            background: var(--bg3);
+            color: var(--text);
             margin-top: 10px;
+            border: 1px solid var(--border2);
         }
 
         .btn-secondary:hover {
-            background: #efefef;
+            background: rgba(42, 223, 138, 0.1);
+            border-color: var(--green);
+            color: var(--green);
         }
 
         .checkbox-group {
@@ -232,22 +279,25 @@
             width: 18px;
             height: 18px;
             cursor: pointer;
+            accent-color: var(--green);
         }
 
         .checkbox-group label {
             margin: 0;
             cursor: pointer;
             font-weight: 400;
+            color: var(--text);
         }
 
         .error-message {
-            background: #fee;
-            color: #c33;
+            background: var(--red-dim);
+            color: var(--red);
             padding: 12px;
-            border-radius: 8px;
+            border-radius: var(--rs);
             margin-bottom: 20px;
-            border-left: 4px solid #c33;
+            border-left: 4px solid var(--red);
             display: none;
+            border: 1px solid rgba(255, 90, 90, 0.2);
         }
 
         .error-message.show {
@@ -255,13 +305,14 @@
         }
 
         .success-message {
-            background: #efe;
-            color: #3a3;
+            background: var(--green-dim);
+            color: var(--green);
             padding: 12px;
-            border-radius: 8px;
+            border-radius: var(--rs);
             margin-bottom: 20px;
-            border-left: 4px solid #3a3;
+            border-left: 4px solid var(--green);
             display: none;
+            border: 1px solid rgba(42, 223, 138, 0.2);
         }
 
         .success-message.show {
@@ -272,7 +323,7 @@
             margin: 20px 0;
             text-align: center;
             position: relative;
-            color: #999;
+            color: var(--muted);
             font-size: 0.9rem;
         }
 
@@ -283,14 +334,14 @@
             left: 0;
             right: 0;
             height: 1px;
-            background: #ddd;
+            background: var(--border);
             z-index: 1;
         }
 
         .divider span {
             position: relative;
             z-index: 2;
-            background: white;
+            background: var(--card);
             padding: 0 10px;
         }
 
@@ -303,9 +354,9 @@
 
         .social-btn {
             padding: 10px;
-            border: 1.5px solid #ddd;
-            border-radius: 8px;
-            background: white;
+            border: 1px solid var(--border2);
+            border-radius: var(--rs);
+            background: var(--bg3);
             cursor: pointer;
             font-weight: 500;
             transition: all 0.3s;
@@ -313,40 +364,45 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
         }
 
         .social-btn:hover {
-            border-color: #667eea;
-            background: #f9f9f9;
+            border-color: var(--green);
+            background: rgba(42, 223, 138, 0.1);
+            color: var(--green);
         }
 
         .biometric-section {
             margin-top: 20px;
             padding-top: 20px;
-            border-top: 2px solid #f0f0f0;
+            border-top: 1px solid var(--border);
         }
 
         .biometric-btn {
-            background: #f9f9f9;
-            border: 2px dashed #667eea;
-            color: #667eea;
+            background: var(--bg3);
+            border: 2px dashed var(--green);
+            color: var(--green);
             padding: 15px;
-            border-radius: 8px;
+            border-radius: var(--rs);
             cursor: pointer;
             font-weight: 600;
             transition: all 0.3s;
             text-align: center;
+            font-family: 'DM Sans', sans-serif;
         }
 
         .biometric-btn:hover {
-            background: #f0f0f0;
+            background: var(--green-dim);
             border-style: solid;
         }
 
         .biometric-btn.active {
-            background: #667eea;
-            color: white;
+            background: var(--green);
+            color: #0d0d0f;
             border-style: solid;
+
         }
 
         .verification-section {
@@ -369,26 +425,29 @@
             text-align: center;
             font-size: 1.5rem;
             font-weight: 600;
-            border: 2px solid #ddd;
-            border-radius: 8px;
+            border: 1px solid var(--border2);
+            border-radius: var(--rs);
             padding: 0;
+            background: var(--bg3);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
         }
 
         .code-box:focus {
             outline: none;
-            border-color: #667eea;
+            border-color: var(--green);
         }
 
         .verification-timer {
             text-align: center;
-            color: #666;
+            color: var(--muted);
             font-size: 0.9rem;
             margin-bottom: 20px;
         }
 
         .help-text {
             font-size: 0.85rem;
-            color: #999;
+            color: var(--muted);
             margin-top: 8px;
         }
 
@@ -402,7 +461,8 @@
             .branding {
                 padding: 30px 20px;
                 order: 2;
-                background: rgba(0, 0, 0, 0.1);
+                background: var(--bg2);
+                border-bottom: 1px solid var(--border);
             }
 
             .branding h1 {
@@ -415,7 +475,7 @@
 
             .auth-section {
                 order: 1;
-                border-radius: 15px 15px 0 0;
+                border-radius: var(--r);
             }
 
             .tab-content {
